@@ -35,11 +35,34 @@ local function glass(f,tr)
     if st then st.Color=c3(160,215,255) st.Transparency=0.55 st.Thickness=1 end
 end
 
+local UIS=game:GetService("UserInputService")
+local function dragify(h,t)
+    local dr,ds,sp=false,nil,nil
+    h.InputBegan:Connect(function(i)
+        if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
+            dr=true ds=i.Position sp=t.Position
+        end
+    end)
+    UIS.InputChanged:Connect(function(i)
+        if dr and(i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch)then
+            local d=i.Position-ds
+            t.Position=u1(sp.X.Scale,sp.X.Offset+d.X,sp.Y.Scale,sp.Y.Offset+d.Y)
+        end
+    end)
+    UIS.InputEnded:Connect(function(i)
+        if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dr=false end
+    end)
+end
+
 local main=ui:FindFirstChild("Main")
 if main then
     glass(main,0.22)
     local st=main:FindFirstChildOfClass("UIStroke")if st then st.Color=c3(140,210,255) st.Transparency=0.35 st.Thickness=1.4 end
-    local tb=main:FindFirstChild("Topbar")if tb then glass(tb,0.35)end
+    local tb=main:FindFirstChild("Topbar")
+    if tb then
+        glass(tb,0.35)
+        dragify(tb,main)
+    end
     local sb=main:FindFirstChild("Sidebar",true)if sb then glass(sb,0.35)end
 end
 for _,d in ipairs(ui:GetDescendants())do
@@ -66,6 +89,28 @@ if fb then
 end
 if main then
     main.Active=true
+    if ui:FindFirstChild("NunoMini")then ui.NunoMini:Destroy()end
+    local mini=ins("Frame",ui) mini.Name="NunoMini" mini.Size=u2(215,34) mini.Position=u1(0.5,-107,0,18)
+    mini.BackgroundColor3=C_GLASS mini.BackgroundTransparency=0.22 mini.Active=true mini.Visible=false
+    ins("UICorner",mini).CornerRadius=UDim.new(0,10)
+    local mSt=ins("UIStroke",mini) mSt.Color=c3(150,220,255) mSt.Transparency=0.3 mSt.Thickness=1.2
+    dragify(mini,mini)
+    local mIco=ins("ImageLabel",mini) mIco.Size=u2(22,22) mIco.Position=u2(7,6) mIco.BackgroundTransparency=1 mIco.Image=LOGO_ID mIco.ScaleType=Enum.ScaleType.Crop
+    ins("UICorner",mIco).CornerRadius=UDim.new(1,0)
+    local mLbl=ins("TextLabel",mini) mLbl.Size=u1(1,-85,1,0) mLbl.Position=u2(34,0) mLbl.BackgroundTransparency=1
+    mLbl.Text="Nuno Studio" mLbl.TextColor3=C_GOLD mLbl.Font=FB mLbl.TextSize=12 mLbl.TextXAlignment=Enum.TextXAlignment.Left
+    local openB=ins("TextButton",mini) openB.Size=u2(46,24) openB.Position=u1(1,-51,0,5) openB.BackgroundColor3=C_ACC openB.BackgroundTransparency=0.15
+    openB.Text="Buka" openB.TextColor3=Color3.new(1,1,1) openB.Font=FB openB.TextSize=11
+    ins("UICorner",openB).CornerRadius=UDim.new(0,6)
+    openB.Activated:Connect(function()mini.Visible=false main.Visible=true end)
+    local tb=main:FindFirstChild("Topbar")
+    if tb then
+        local miniBtn=ins("TextButton",tb) miniBtn.Size=u2(38,22) miniBtn.Position=u1(1,-76,0.5,-11)
+        miniBtn.BackgroundColor3=C_OFF miniBtn.BackgroundTransparency=0.25 miniBtn.Text="Mini"
+        miniBtn.TextColor3=C_GOLD miniBtn.Font=FB miniBtn.TextSize=10
+        ins("UICorner",miniBtn).CornerRadius=UDim.new(0,6)
+        miniBtn.Activated:Connect(function()main.Visible=false if fb then fb.Visible=false end mini.Visible=true end)
+    end
 end
 
 -- Inject Tab Auto Seed ke dalam PasarHutanUI
