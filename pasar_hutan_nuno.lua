@@ -23,16 +23,40 @@ end
 local ui=PG:WaitForChild("PasarHutanUI",10)
 if not ui then warn("[Nuno] PasarHutanUI gagal dimuat")return end
 
-local C_ACC=c3(56,189,248)
-local C_GOLD=c3(225,244,255)
-local C_OFF=c3(28,40,56)
-local C_GLASS=c3(16,24,36)
-
-local function glass(f,tr)
+local T={
+    BG=c3(11,18,32),GLASS=c3(23,38,59),SEC=c3(34,52,77),
+    BLUE=c3(69,168,255),LBLUE=c3(139,203,255),VIO=c3(128,103,245),
+    TXT=c3(244,247,255),SUB=c3(170,185,208),BDR=c3(255,255,255),
+    OK=c3(54,214,154),WRN=c3(242,185,92),ERR=c3(239,98,107),LOCK=c3(166,106,117)
+}
+local C_ACC,C_GOLD,C_OFF,C_GLASS=T.BLUE,T.TXT,T.SEC,T.GLASS
+local TS=game:GetService("TweenService")
+local function glass(f,tr,r,bCol,bTr)
     if not f then return end
-    f.BackgroundColor3=C_GLASS f.BackgroundTransparency=tr or 0.28
-    local st=f:FindFirstChildOfClass("UIStroke")
-    if st then st.Color=c3(160,215,255) st.Transparency=0.55 st.Thickness=1 end
+    f.BackgroundColor3=T.GLASS f.BackgroundTransparency=tr or 0.25
+    if r then local uc=f:FindFirstChildOfClass("UICorner")or ins("UICorner",f) uc.CornerRadius=UDim.new(0,r) end
+    local st=f:FindFirstChildOfClass("UIStroke")or ins("UIStroke",f)
+    st.Color=bCol or T.BDR st.Transparency=bTr or 0.82 st.Thickness=1
+end
+local function gCard(p,sz,pos,bg,tr,r,bCol,bTr)
+    local f=ins("Frame",p)f.Size=sz f.Position=pos or u2(0,0)f.BackgroundColor3=bg or T.SEC f.BackgroundTransparency=tr or 0.35
+    ins("UICorner",f).CornerRadius=UDim.new(0,r or 12)
+    local s=ins("UIStroke",f)s.Color=bCol or T.BDR s.Transparency=bTr or 0.82 s.Thickness=1
+    return f
+end
+local function gBtn(p,sz,pos,bg,txt,ts,r,tr)
+    local b=ins("TextButton",p)b.Size=sz b.Position=pos b.BackgroundColor3=bg or T.SEC b.BackgroundTransparency=tr or 0.25
+    b.Text=txt b.TextColor3=T.TXT b.Font=FB b.TextSize=ts or 12 b.AutoButtonColor=false
+    ins("UICorner",b).CornerRadius=UDim.new(0,r or 10)
+    local s=ins("UIStroke",b)s.Color=T.BDR s.Transparency=0.82 s.Thickness=1
+    b.MouseEnter:Connect(function()pcall(function()TS:Create(b,TweenInfo.new(0.15),{BackgroundTransparency=math.max(0.05,(b.BackgroundTransparency or 0.25)-0.12)}):Play()end)end)
+    b.MouseLeave:Connect(function()pcall(function()TS:Create(b,TweenInfo.new(0.15),{BackgroundTransparency=tr or 0.25}):Play()end)end)
+    return b
+end
+local function gBadge(p,sz,pos,bg,txt,tCol,ts)
+    local f=gCard(p,sz,pos,bg,0.22,10,tCol or T.BDR,0.6)
+    local l=ins("TextLabel",f)l.Size=u1(1,0,1,0)l.BackgroundTransparency=1 l.Text=txt l.TextColor3=tCol or T.TXT l.Font=FB l.TextSize=ts or 10
+    return f,l
 end
 
 local UIS=game:GetService("UserInputService")
@@ -56,59 +80,61 @@ end
 
 local main=ui:FindFirstChild("Main")
 if main then
-    glass(main,0.22)
-    local st=main:FindFirstChildOfClass("UIStroke")if st then st.Color=c3(140,210,255) st.Transparency=0.35 st.Thickness=1.4 end
+    glass(main,0.16,18,T.BDR,0.78)
+    main.BackgroundColor3=T.BG
     local tb=main:FindFirstChild("Topbar")
     if tb then
-        glass(tb,0.35)
+        glass(tb,0.25,14,T.BDR,0.84)
         dragify(tb,main)
+        if not tb:FindFirstChild("NunoSub")then
+            local sub=ins("TextLabel",tb)sub.Name="NunoSub"sub.Size=u2(160,14)sub.Position=u2(44,24)sub.BackgroundTransparency=1
+            sub.Text="Powerful Tools for You"sub.TextColor3=T.SUB sub.Font=FG sub.TextSize=10 sub.TextXAlignment=Enum.TextXAlignment.Left
+        end
+        if not tb:FindFirstChild("NunoRSBadge")then
+            local b=gBadge(tb,u2(68,20),u1(0.5,38,0.5,-10),T.VIO,"RightShift",T.TXT,10)
+            b.Name="NunoRSBadge"
+        end
     end
-    local sb=main:FindFirstChild("Sidebar",true)if sb then glass(sb,0.35)end
+    local sb=main:FindFirstChild("Sidebar",true)if sb then glass(sb,0.28,14,T.BDR,0.84)end
 end
 for _,d in ipairs(ui:GetDescendants())do
     if d:IsA("TextLabel")then
         local tx=d.Text
-        if tx:find("PemudaTampan")then d.Text="Nuno Studio  |  v1.0  |  RightShift" d.TextColor3=C_ACC
-        elseif tx=="Pasar Hutan"then d.Text=BRAND d.TextColor3=C_GOLD end
-    elseif d:IsA("Frame")and d.BackgroundTransparency<0.9 and d.Name~="FloatingBall"and d.Name~="Indicator"then
-        d.BackgroundColor3=c3(22,34,50) d.BackgroundTransparency=0.32
-        local st=d:FindFirstChildOfClass("UIStroke")if st then st.Color=c3(150,210,255) st.Transparency=0.6 end
+        if tx:find("PemudaTampan")then d.Text="Nuno Studio  >  v1.0  >" d.TextColor3=T.SUB
+        elseif tx=="Pasar Hutan"then d.Text=BRAND d.TextColor3=T.TXT end
+    elseif d:IsA("Frame")and d.BackgroundTransparency<0.9 and d.Name~="FloatingBall"and d.Name~="Indicator"and d.Name~="Main"and d.Name~="NunoRSBadge"then
+        d.BackgroundColor3=T.SEC d.BackgroundTransparency=0.35
+        local st=d:FindFirstChildOfClass("UIStroke")if st then st.Color=T.BDR st.Transparency=0.82 end
     elseif d:IsA("TextButton")and d.BackgroundTransparency<0.9 then
-        if d.BackgroundColor3.B>0.5 and d.BackgroundColor3.R<0.4 then d.BackgroundColor3=C_ACC d.BackgroundTransparency=0.15
-        elseif d.BackgroundColor3.R<0.3 then d.BackgroundColor3=C_OFF d.BackgroundTransparency=0.3 end
+        if d.BackgroundColor3.B>0.5 and d.BackgroundColor3.R<0.4 then d.BackgroundColor3=T.BLUE d.BackgroundTransparency=0.22
+        elseif d.BackgroundColor3.R<0.3 then d.BackgroundColor3=T.SEC d.BackgroundTransparency=0.35 end
+        local st=d:FindFirstChildOfClass("UIStroke")or ins("UIStroke",d)st.Color=T.BDR st.Transparency=0.84 st.Thickness=1
     end
 end
 local fb=ui:FindFirstChild("FloatingBall")
 if fb then
     local fBtn=fb:FindFirstChildOfClass("ImageButton")
     if fBtn then
-        fBtn.BackgroundColor3=C_GLASS fBtn.BackgroundTransparency=0.15 fBtn.Image=LOGO_ID fBtn.ImageTransparency=0 fBtn.ImageColor3=Color3.new(1,1,1) fBtn.ScaleType=Enum.ScaleType.Crop
+        fBtn.BackgroundColor3=T.GLASS fBtn.BackgroundTransparency=0.15 fBtn.Image=LOGO_ID fBtn.ImageTransparency=0 fBtn.ImageColor3=Color3.new(1,1,1) fBtn.ScaleType=Enum.ScaleType.Crop
         local oldM=fBtn:FindFirstChild("NunoMark")if oldM then oldM:Destroy()end
-        local st=fBtn:FindFirstChildOfClass("UIStroke")if st then st.Color=c3(150,220,255) st.Transparency=0.25 st.Thickness=2 end
+        local st=fBtn:FindFirstChildOfClass("UIStroke")if st then st.Color=T.LBLUE st.Transparency=0.3 st.Thickness=1.8 end
     end
 end
 if main then
     main.Active=true
     if ui:FindFirstChild("NunoMini")then ui.NunoMini:Destroy()end
-    local mini=ins("Frame",ui) mini.Name="NunoMini" mini.Size=u2(215,34) mini.Position=u1(0.5,-107,0,18)
-    mini.BackgroundColor3=C_GLASS mini.BackgroundTransparency=0.22 mini.Active=true mini.Visible=false
-    ins("UICorner",mini).CornerRadius=UDim.new(0,10)
-    local mSt=ins("UIStroke",mini) mSt.Color=c3(150,220,255) mSt.Transparency=0.3 mSt.Thickness=1.2
+    local mini=gCard(ui,u2(215,34),u1(0.5,-107,0,18),T.GLASS,0.18,12,T.BDR,0.75)
+    mini.Name="NunoMini"mini.Active=true mini.Visible=false
     dragify(mini,mini)
     local mIco=ins("ImageLabel",mini) mIco.Size=u2(22,22) mIco.Position=u2(7,6) mIco.BackgroundTransparency=1 mIco.Image=LOGO_ID mIco.ScaleType=Enum.ScaleType.Crop
     ins("UICorner",mIco).CornerRadius=UDim.new(1,0)
     local mLbl=ins("TextLabel",mini) mLbl.Size=u1(1,-85,1,0) mLbl.Position=u2(34,0) mLbl.BackgroundTransparency=1
-    mLbl.Text="Nuno Studio" mLbl.TextColor3=C_GOLD mLbl.Font=FB mLbl.TextSize=12 mLbl.TextXAlignment=Enum.TextXAlignment.Left
-    local openB=ins("TextButton",mini) openB.Size=u2(46,24) openB.Position=u1(1,-51,0,5) openB.BackgroundColor3=C_ACC openB.BackgroundTransparency=0.15
-    openB.Text="Buka" openB.TextColor3=Color3.new(1,1,1) openB.Font=FB openB.TextSize=11
-    ins("UICorner",openB).CornerRadius=UDim.new(0,6)
+    mLbl.Text="Nuno Studio" mLbl.TextColor3=T.TXT mLbl.Font=FB mLbl.TextSize=12 mLbl.TextXAlignment=Enum.TextXAlignment.Left
+    local openB=gBtn(mini,u2(46,24),u1(1,-51,0,5),T.BLUE,"Buka",11,8,0.18)
     openB.Activated:Connect(function()mini.Visible=false main.Visible=true end)
     local tb=main:FindFirstChild("Topbar")
     if tb then
-        local miniBtn=ins("TextButton",tb) miniBtn.Size=u2(38,22) miniBtn.Position=u1(1,-76,0.5,-11)
-        miniBtn.BackgroundColor3=C_OFF miniBtn.BackgroundTransparency=0.25 miniBtn.Text="Mini"
-        miniBtn.TextColor3=C_GOLD miniBtn.Font=FB miniBtn.TextSize=10
-        ins("UICorner",miniBtn).CornerRadius=UDim.new(0,6)
+        local miniBtn=gBtn(tb,u2(38,22),u1(1,-76,0.5,-11),T.SEC,"Mini",10,8,0.28)
         miniBtn.Activated:Connect(function()main.Visible=false if fb then fb.Visible=false end mini.Visible=true end)
     end
 end
@@ -173,29 +199,38 @@ local page=ins("Frame",content)
 page.Name="AutoSeedFrame" page.Size=safeF.Size page.Position=safeF.Position
 page.BackgroundTransparency=1 page.Visible=false
 
-local t1=mkB(page,u1(0.34,-3,0,26),u1(0,0,0,0),C_ACC,"Daftar Bibit",11)
-local t2=mkB(page,u1(0.33,-3,0,26),u1(0.34,2,0,0),C_OFF,"Setting",11)
-local t3=mkB(page,u1(0.33,-2,0,26),u1(0.67,2,0,0),C_OFF,"Log / Error",11)
-local stat=ins("TextLabel",page)
-stat.Size=u1(1,0,0,30) stat.Position=u2(0,32) stat.BackgroundColor3=c3(22,34,50) stat.BackgroundTransparency=0.3
-stat.Text="Status: OFF | Target Max: 40" stat.TextColor3=C_GOLD stat.Font=FG stat.TextSize=11 stat.TextWrapped=true
-ins("UICorner",stat).CornerRadius=UDim.new(0,6)
+local fHdr=gCard(page,u1(1,0,0,36),u2(0,0),T.GLASS,0.22,12,T.BDR,0.82)
+local fIco=ins("TextLabel",fHdr)fIco.Size=u2(28,28)fIco.Position=u2(8,4)fIco.BackgroundTransparency=1 fIco.Text="🌱"fIco.TextSize=18
+local fTit=ins("TextLabel",fHdr)fTit.Size=u1(1,-140,0,18)fTit.Position=u2(40,3)fTit.BackgroundTransparency=1 fTit.Text="Auto Buy Seed"fTit.TextColor3=T.TXT fTit.Font=FB fTit.TextSize=13 fTit.TextXAlignment=Enum.TextXAlignment.Left
+local fSub=ins("TextLabel",fHdr)fSub.Size=u1(1,-140,0,13)fSub.Position=u2(40,20)fSub.BackgroundTransparency=1 fSub.Text="Beli benih secara otomatis."fSub.TextColor3=T.SUB fSub.Font=FG fSub.TextSize=10 fSub.TextXAlignment=Enum.TextXAlignment.Left
+local stPill,stPillLbl=gBadge(fHdr,u2(96,22),u1(1,-104,0.5,-11),T.SEC,"● Idle",T.SUB,10)
+
+local t1=gBtn(page,u1(0.34,-3,0,26),u2(0,40),T.BLUE,"🛒 Daftar Bibit",11,10,0.18)
+local t2=gBtn(page,u1(0.33,-3,0,26),u1(0.34,2,0,40),T.SEC,"⚙ Setting",11,10,0.35)
+local t3=gBtn(page,u1(0.33,-2,0,26),u1(0.67,2,0,40),T.SEC,"📄 Log / Error",11,10,0.35)
+local statBox=gCard(page,u1(1,0,0,24),u2(0,70),T.SEC,0.35,8,T.BDR,0.85)
+local stat=ins("TextLabel",statBox)
+stat.Size=u1(1,-14,1,0) stat.Position=u2(7,0) stat.BackgroundTransparency=1
+stat.Text="ⓘ Status: OFF | Target Max: 40" stat.TextColor3=T.SUB stat.Font=FG stat.TextSize=10 stat.TextXAlignment=Enum.TextXAlignment.Left stat.TextTruncate=Enum.TextTruncate.AtEnd
 
 local p1=ins("Frame",page)
-p1.Size=u1(1,0,1,-108) p1.Position=u2(0,68) p1.BackgroundTransparency=1
-local allB=mkB(p1,u1(0.5,-3,0,24),u1(0,0,0,0),C_OFF,"Pilih Terbuka",11)
-local clrB=mkB(p1,u1(0.5,-3,0,24),u1(0.5,3,0,0),C_OFF,"Kosongkan",11)
+p1.Size=u1(1,0,1,-136) p1.Position=u2(0,98) p1.BackgroundTransparency=1
+local p1Lbl=ins("TextLabel",p1)p1Lbl.Size=u1(0.45,0,0,22)p1Lbl.BackgroundTransparency=1 p1Lbl.Text="🌱 Pilih Bibit"p1Lbl.TextColor3=T.TXT p1Lbl.Font=FB p1Lbl.TextSize=11 p1Lbl.TextXAlignment=Enum.TextXAlignment.Left
+local allB=gBtn(p1,u1(0.28,-2,0,22),u1(0.45,0,0,0),T.SEC,"Pilih Terbuka",10,8,0.3)
+local clrB=gBtn(p1,u1(0.27,-2,0,22),u1(0.73,2,0,0),T.SEC,"🗑 Kosongkan",10,8,0.3)
 local scr=ins("ScrollingFrame",p1)
-scr.Size=u1(1,0,1,-28) scr.Position=u2(0,28) scr.BackgroundColor3=c3(18,28,42) scr.BackgroundTransparency=0.35 scr.BorderSizePixel=0
-scr.ScrollBarThickness=4 scr.ScrollingEnabled=true scr.Active=true scr.CanvasSize=u1(0,0,0,0)
-ins("UICorner",scr).CornerRadius=UDim.new(0,6) local lay1=ins("UIListLayout",scr) lay1.Padding=UDim.new(0,4)
+scr.Size=u1(1,0,1,-26) scr.Position=u2(0,26) scr.BackgroundColor3=T.BG scr.BackgroundTransparency=0.35 scr.BorderSizePixel=0
+scr.ScrollBarThickness=4 scr.ScrollBarImageColor3=T.BLUE scr.ScrollingEnabled=true scr.Active=true scr.CanvasSize=u1(0,0,0,0)
+ins("UICorner",scr).CornerRadius=UDim.new(0,10)
+local scrSt=ins("UIStroke",scr)scrSt.Color=T.BDR scrSt.Transparency=0.86 scrSt.Thickness=1
+local lay1=ins("UIListLayout",scr) lay1.Padding=UDim.new(0,4)
 lay1:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()scr.CanvasSize=u2(0,lay1.AbsoluteContentSize.Y+12)end)
 local pd=ins("UIPadding",scr)pd.PaddingTop=UDim.new(0,5)pd.PaddingLeft=UDim.new(0,5)pd.PaddingRight=UDim.new(0,5)
 
 local p2=ins("ScrollingFrame",page)
-p2.Size=u1(1,0,1,-108) p2.Position=u2(0,68) p2.BackgroundColor3=c3(18,28,42) p2.BackgroundTransparency=0.35 p2.Visible=false
-p2.BorderSizePixel=0 p2.ScrollBarThickness=4 p2.ScrollingEnabled=true p2.Active=true p2.CanvasSize=u2(0,230)
-ins("UICorner",p2).CornerRadius=UDim.new(0,6)
+p2.Size=u1(1,0,1,-136) p2.Position=u2(0,98) p2.BackgroundColor3=T.BG p2.BackgroundTransparency=0.35 p2.Visible=false
+p2.BorderSizePixel=0 p2.ScrollBarThickness=4 p2.ScrollBarImageColor3=T.BLUE p2.ScrollingEnabled=true p2.Active=true p2.CanvasSize=u2(0,230)
+ins("UICorner",p2).CornerRadius=UDim.new(0,10)
 local p2p=ins("UIPadding",p2)p2p.PaddingTop=UDim.new(0,8)p2p.PaddingLeft=UDim.new(0,10)p2p.PaddingRight=UDim.new(0,10)
 local function bindCamLock(f)
     local function lc(on)local cam=workspace.CurrentCamera if cam then cam.CameraType=on and Enum.CameraType.Scriptable or Enum.CameraType.Custom end end
@@ -205,7 +240,7 @@ local function bindCamLock(f)
 end
 bindCamLock(scr)
 bindCamLock(p2)
-local p3=ins("Frame",page)p3.Size=u1(1,0,1,-108)p3.Position=u2(0,68)p3.BackgroundTransparency=1 p3.Visible=false
+local p3=ins("Frame",page)p3.Size=u1(1,0,1,-136)p3.Position=u2(0,98)p3.BackgroundTransparency=1 p3.Visible=false
 local cpLogB=mkB(p3,u1(0.5,-3,0,24),u1(0,0,0,0),c3(30,75,110),"Copy Log",11)
 local clLogB=mkB(p3,u1(0.5,-3,0,24),u1(0.5,3,0,0),C_OFF,"Bersihkan",11)
 local scr3=ins("ScrollingFrame",p3)
@@ -276,8 +311,8 @@ local infL=ins("TextLabel",p2)infL.Size=u1(1,0,0,50)infL.Position=u2(0,148)infL.
 infL.Text="Level: 1 | Koin: -\nStok < Target Max otomatis dibeli."
 infL.TextColor3=c3(175,205,200)infL.Font=FG infL.TextSize=11 infL.TextWrapped=true infL.TextXAlignment=Enum.TextXAlignment.Left
 
-local strt=mkB(page,u1(0.5,-3,0,32),u1(0,0,1,-34),C_ACC,"START AUTO BUY",12)
-local pkgB=mkB(page,u1(0.5,-3,0,32),u1(0.5,3,1,-34),c3(34,150,105),"PAKET LENGKAP",12)
+local strt=gBtn(page,u1(0.5,-3,0,32),u1(0,0,1,-34),T.SEC,"🛒 START AUTO BUY",11,10,0.2)
+local pkgB=gBtn(page,u1(0.5,-3,0,32),u1(0.5,3,1,-34),T.VIO,"🚀 PAKET LENGKAP",11,10,0.18)
 local pkgOn=false
 
 -- Integrasi pindah tab
@@ -294,25 +329,31 @@ for _,ch in ipairs(tabScroll:GetChildren())do
     end
 end
 
+local ICONS={BibitKentang="🥔",BibitMelati="🌼",BibitJagung="🌽",BibitCabai="🌶️",BibitKamboja="🌸",BibitTerong="🍆",BibitKubis="🥬",BibitPaprika="🫑",BibitKopi="☕",BibitApel="🍎",BibitJeruk="🍊",BibitPisang="🍌"}
 local rows={}
 refRows=function()
     for id,b in pairs(rows)do
         local own=cntSeed(id)local lk,rl=isLock(id)local nm=id:gsub("^Bibit","Bibit ")
+        local ic=ICONS[id]or"🌱"
+        local stB=b:FindFirstChildOfClass("UIStroke")
         if lk then
-            b.BackgroundColor3=c3(52,30,36)b.TextColor3=c3(215,130,138)
-            b.Text=string.format("[LOCK%s] %s (%d)",rl>1 and(" Lv."..rl)or"",nm,own)
+            b.BackgroundColor3=T.LOCK b.BackgroundTransparency=0.65 b.TextColor3=c3(235,180,185)
+            if stB then stB.Color=T.LOCK stB.Transparency=0.55 end
+            b.Text=string.format("🔒  %s  [LOCK%s] %s (%d)",ic,rl>1 and(" Lv."..rl)or"",nm,own)
         else
             local on=sel[id]
-            b.BackgroundColor3=on and C_ACC or c3(28,38,42)
-            b.TextColor3=on and c3(10,20,16)or c3(225,240,235)
-            b.Text=string.format("%s %s (%d/%d)",on and"[ON]"or"[  ]",nm,own,maxT)
+            b.BackgroundColor3=on and T.BLUE or T.SEC b.BackgroundTransparency=on and 0.22 or 0.38
+            b.TextColor3=T.TXT
+            if stB then stB.Color=on and T.LBLUE or T.BDR stB.Transparency=on and 0.25 or 0.85 end
+            b.Text=string.format("%s  %s  [ON] %s (%d/%d)",on and"☑"or"☐",ic,nm,own,maxT)
         end
     end
 end
 local function mkRow(id)
     if rows[id]then return end
-    local b=ins("TextButton",scr)b.Size=u1(1,-4,0,26)b.Font=FB b.TextSize=11 b.TextXAlignment=Enum.TextXAlignment.Left
-    ins("UICorner",b).CornerRadius=UDim.new(0,6)ins("UIPadding",b).PaddingLeft=UDim.new(0,8)
+    local b=ins("TextButton",scr)b.Size=u1(1,-4,0,28)b.Font=FB b.TextSize=11 b.TextXAlignment=Enum.TextXAlignment.Left b.AutoButtonColor=false
+    ins("UICorner",b).CornerRadius=UDim.new(0,9)ins("UIPadding",b).PaddingLeft=UDim.new(0,10)
+    local s=ins("UIStroke",b)s.Color=T.BDR s.Transparency=0.85 s.Thickness=1
     rows[id]=b
     b.MouseButton1Click:Connect(function()if isLock(id)and skipL then return end sel[id]=not sel[id]refRows()end)
 end
@@ -320,9 +361,16 @@ for _,s in ipairs(SEEDS)do mkRow(s)end refRows()
 
 local function setSubTab(idx)
     p1.Visible=(idx==1)p2.Visible=(idx==2)p3.Visible=(idx==3)
-    t1.BackgroundColor3=(idx==1)and C_ACC or C_OFF
-    t2.BackgroundColor3=(idx==2)and C_ACC or C_OFF
-    t3.BackgroundColor3=(idx==3)and C_ACC or C_OFF
+    t1.BackgroundColor3=(idx==1)and T.BLUE or T.SEC t1.BackgroundTransparency=(idx==1)and 0.18 or 0.35
+    t2.BackgroundColor3=(idx==2)and T.BLUE or T.SEC t2.BackgroundTransparency=(idx==2)and 0.18 or 0.35
+    t3.BackgroundColor3=(idx==3)and T.BLUE or T.SEC t3.BackgroundTransparency=(idx==3)and 0.18 or 0.35
+end
+local function syncPill()
+    if run or pkgOn then
+        stPillLbl.Text="⚡ Aktif & Siap ●"stPillLbl.TextColor3=T.OK stPill.BackgroundColor3=c3(20,58,48)
+    else
+        stPillLbl.Text="● Idle"stPillLbl.TextColor3=T.SUB stPill.BackgroundColor3=T.SEC
+    end
 end
 t1.MouseButton1Click:Connect(function()setSubTab(1)end)
 t2.MouseButton1Click:Connect(function()setSubTab(2)end)
@@ -334,16 +382,16 @@ allB.MouseButton1Click:Connect(function()for _,s in ipairs(SEEDS)do if not isLoc
 clrB.MouseButton1Click:Connect(function()for _,s in ipairs(SEEDS)do sel[s]=false end refRows()end)
 strt.MouseButton1Click:Connect(function()
     local n=tonumber(qBox.Text)if n and n>=1 then maxT=math.floor(n)qBox.Text=tostring(maxT)refRows()end
-    run=not run strt.Text=run and"STOP AUTO BUY"or"START AUTO BUY"strt.BackgroundColor3=run and c3(190,65,65)or C_ACC if not run then stat.Text="Status: OFF | Dibeli: "..tot end
+    run=not run strt.Text=run and"🛒 STOP AUTO BUY"or"🛒 START AUTO BUY"strt.BackgroundColor3=run and T.ERR or T.SEC syncPill() if not run then stat.Text="ⓘ Status: OFF | Dibeli: "..tot end
 end)
 pkgB.MouseButton1Click:Connect(function()
     local n=tonumber(qBox.Text)if n and n>=1 then maxT=math.floor(n)qBox.Text=tostring(maxT)end
     pkgOn=not pkgOn
-    pkgB.Text=pkgOn and"STOP PAKET"or"PAKET LENGKAP"
-    pkgB.BackgroundColor3=pkgOn and c3(190,65,65)or c3(34,150,105)
+    pkgB.Text=pkgOn and"🚀 STOP PAKET"or"🚀 PAKET LENGKAP"
+    pkgB.BackgroundColor3=pkgOn and T.ERR or T.VIO
     run=pkgOn
-    strt.Text=run and"STOP AUTO BUY"or"START AUTO BUY"
-    strt.BackgroundColor3=run and c3(190,65,65)or C_ACC
+    strt.Text=run and"🛒 STOP AUTO BUY"or"🛒 START AUTO BUY"
+    strt.BackgroundColor3=run and T.ERR or T.SEC syncPill()
     if pkgOn then
         local any=false for _,v in pairs(sel)do if v then any=true break end end
         if not any then for _,s in ipairs(SEEDS)do if not isLock(s)then sel[s]=true end end end
