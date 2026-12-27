@@ -173,8 +173,9 @@ local page=ins("Frame",content)
 page.Name="AutoSeedFrame" page.Size=safeF.Size page.Position=safeF.Position
 page.BackgroundTransparency=1 page.Visible=false
 
-local t1=mkB(page,u1(0.5,-3,0,26),u1(0,0,0,0),C_ACC,"Daftar Bibit",11)
-local t2=mkB(page,u1(0.5,-3,0,26),u1(0.5,3,0,0),C_OFF,"Setting",11)
+local t1=mkB(page,u1(0.34,-3,0,26),u1(0,0,0,0),C_ACC,"Daftar Bibit",11)
+local t2=mkB(page,u1(0.33,-3,0,26),u1(0.34,2,0,0),C_OFF,"Setting",11)
+local t3=mkB(page,u1(0.33,-2,0,26),u1(0.67,2,0,0),C_OFF,"Log / Error",11)
 local stat=ins("TextLabel",page)
 stat.Size=u1(1,0,0,30) stat.Position=u2(0,32) stat.BackgroundColor3=c3(22,34,50) stat.BackgroundTransparency=0.3
 stat.Text="Status: OFF | Target Max: 40" stat.TextColor3=C_GOLD stat.Font=FG stat.TextSize=11 stat.TextWrapped=true
@@ -204,6 +205,46 @@ local function bindCamLock(f)
 end
 bindCamLock(scr)
 bindCamLock(p2)
+local p3=ins("Frame",page)p3.Size=u1(1,0,1,-108)p3.Position=u2(0,68)p3.BackgroundTransparency=1 p3.Visible=false
+local cpLogB=mkB(p3,u1(0.5,-3,0,24),u1(0,0,0,0),c3(30,75,110),"Copy Log",11)
+local clLogB=mkB(p3,u1(0.5,-3,0,24),u1(0.5,3,0,0),C_OFF,"Bersihkan",11)
+local scr3=ins("ScrollingFrame",p3)
+scr3.Size=u1(1,0,1,-28)scr3.Position=u2(0,28)scr3.BackgroundColor3=c3(18,28,42)scr3.BackgroundTransparency=0.35 scr3.BorderSizePixel=0
+scr3.ScrollBarThickness=4 scr3.ScrollingEnabled=true scr3.Active=true scr3.CanvasSize=u1(0,0,0,0)
+ins("UICorner",scr3).CornerRadius=UDim.new(0,6)local lay3=ins("UIListLayout",scr3)lay3.Padding=UDim.new(0,3)
+lay3:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()scr3.CanvasSize=u2(0,lay3.AbsoluteContentSize.Y+10)end)
+local pd3=ins("UIPadding",scr3)pd3.PaddingTop=UDim.new(0,5)pd3.PaddingLeft=UDim.new(0,6)pd3.PaddingRight=UDim.new(0,6)
+bindCamLock(scr3)
+local logBuf,errCnt={},0
+local function addLog(lvT,msg)
+    local line=string.format("[%s][%s] %s",os.date("%H:%M:%S"),lvT,tostring(msg))
+    table.insert(logBuf,line)
+    if lvT=="ERR"then errCnt=errCnt+1 t3.Text="Log ("..errCnt.." Err)"end
+    if #logBuf>120 then table.remove(logBuf,1)local f=scr3:FindFirstChildOfClass("TextLabel")if f then f:Destroy()end end
+    local lb=ins("TextLabel",scr3)lb.Size=u1(1,-4,0,0)lb.AutomaticSize=Enum.AutomaticSize.Y lb.BackgroundTransparency=1
+    lb.Text=line lb.Font=FG lb.TextSize=10 lb.TextWrapped=true lb.TextXAlignment=Enum.TextXAlignment.Left
+    lb.TextColor3=(lvT=="ERR"and c3(255,120,120))or(lvT=="WRN"and c3(255,205,100))or c3(175,220,255)
+end
+cpLogB.MouseButton1Click:Connect(function()if setclipboard then setclipboard(table.concat(logBuf,"\n"))end stat.Text="Log disalin ("..#logBuf.." baris)"end)
+clLogB.MouseButton1Click:Connect(function()logBuf={}errCnt=0 t3.Text="Log / Error"for _,c in ipairs(scr3:GetChildren())do if c:IsA("TextLabel")then c:Destroy()end end end)
+pcall(function()
+    local LS=game:GetService("LogService")
+    LS.MessageOut:Connect(function(msg,tp)
+        if not ui.Parent then return end
+        if tp==Enum.MessageType.MessageError then addLog("ERR",msg)
+        elseif tp==Enum.MessageType.MessageWarning then addLog("WRN",msg)
+        elseif msg:find("Nuno")or msg:find("Pasar Hutan")or msg:find("Auto")then addLog("LOG",msg)end
+    end)
+end)
+pcall(function()
+    local SC=game:GetService("ScriptContext")
+    SC.Error:Connect(function(msg,trace,scrObj)
+        if not ui.Parent then return end
+        local sn=scrObj and scrObj:GetFullName()or"?"
+        addLog("ERR",sn..": "..tostring(msg)..(trace and(" | "..tostring(trace):sub(1,120))or""))
+    end)
+end)
+addLog("LOG","Detektor Error & Log aktif!")
 local sLbl=ins("TextLabel",p2)sLbl.Size=u1(1,0,0,18)sLbl.BackgroundTransparency=1 sLbl.Text="Target Max Seed per Item:"
 sLbl.TextColor3=C_GOLD sLbl.Font=FB sLbl.TextSize=12 sLbl.TextXAlignment=Enum.TextXAlignment.Left
 local qBox=ins("TextBox",p2)qBox.Size=u1(0.65,-4,0,28)qBox.Position=u2(0,22)qBox.BackgroundColor3=c3(26,40,58) qBox.BackgroundTransparency=0.2
@@ -262,8 +303,15 @@ local function mkRow(id)
 end
 for _,s in ipairs(SEEDS)do mkRow(s)end refRows()
 
-t1.MouseButton1Click:Connect(function()p1.Visible=true p2.Visible=false t1.BackgroundColor3=C_ACC t2.BackgroundColor3=C_OFF end)
-t2.MouseButton1Click:Connect(function()p1.Visible=false p2.Visible=true t2.BackgroundColor3=C_ACC t1.BackgroundColor3=C_OFF end)
+local function setSubTab(idx)
+    p1.Visible=(idx==1)p2.Visible=(idx==2)p3.Visible=(idx==3)
+    t1.BackgroundColor3=(idx==1)and C_ACC or C_OFF
+    t2.BackgroundColor3=(idx==2)and C_ACC or C_OFF
+    t3.BackgroundColor3=(idx==3)and C_ACC or C_OFF
+end
+t1.MouseButton1Click:Connect(function()setSubTab(1)end)
+t2.MouseButton1Click:Connect(function()setSubTab(2)end)
+t3.MouseButton1Click:Connect(function()setSubTab(3)end)
 appB.MouseButton1Click:Connect(function()local n=tonumber(qBox.Text)if n and n>=1 then maxT=math.floor(n)qBox.Text=tostring(maxT)stat.Text="Max diubah ke "..maxT refRows()else qBox.Text=tostring(maxT)end end)
 skpB.MouseButton1Click:Connect(function()skipL=not skipL skpB.BackgroundColor3=skipL and C_ACC or C_OFF skpB.Text=skipL and"[ON] Lewati Item Terkunci"or"[OFF] Lewati Item Terkunci"end)
 walkB.MouseButton1Click:Connect(function()walkOnly=not walkOnly walkB.BackgroundColor3=walkOnly and C_ACC or C_OFF walkB.Text=walkOnly and"[ON] Jalan Kaki (No Teleport)"or"[OFF] Jalan Kaki (No Teleport)"if getgenv then getgenv().SafeModeActive=walkOnly if walkOnly then getgenv().PH_SafeOwl=false getgenv().GagakOwlMode=false end end end)
