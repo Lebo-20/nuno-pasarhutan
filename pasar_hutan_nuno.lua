@@ -260,6 +260,7 @@ sLbl.TextColor3=C_GOLD sLbl.Font=FB sLbl.TextSize=12 sLbl.TextXAlignment=Enum.Te
 local qBox=ins("TextBox",p2)qBox.Size=u1(0.65,-4,0,28)qBox.Position=u2(0,22)qBox.BackgroundColor3=c3(26,40,58) qBox.BackgroundTransparency=0.2
 qBox.Text="40"qBox.TextColor3=Color3.new(1,1,1)qBox.Font=FB qBox.TextSize=13 qBox.ClearTextOnFocus=false
 ins("UICorner",qBox).CornerRadius=UDim.new(0,6)
+local refRows
 local appB=mkB(p2,u1(0.35,-2,0,28),u1(0.65,2,0,22),C_ACC,"Terapkan",12)
 for idx,v in ipairs({20,40,80,100})do
     local pb=mkB(p2,u1(0.25,-4,0,24),u1((idx-1)*0.25,2,0,56),C_OFF,tostring(v),11)
@@ -290,7 +291,7 @@ for _,ch in ipairs(tabScroll:GetChildren())do
 end
 
 local rows={}
-local function refRows()
+refRows=function()
     for id,b in pairs(rows)do
         local own=cntSeed(id)local lk,rl=isLock(id)local nm=id:gsub("^Bibit","Bibit ")
         if lk then
