@@ -225,7 +225,7 @@ local function addLog(lvT,msg)
     local line=string.format("[%s][%s] %s",os.date("%H:%M:%S"),lvT,tostring(msg))
     table.insert(logBuf,line)
     if lvT=="ERR"then errCnt=errCnt+1 t3.Text="Log ("..errCnt.." Err)"end
-    if #logBuf>120 then table.remove(logBuf,1)local f=scr3:FindFirstChildOfClass("TextButton")if f then f:Destroy()end end
+    if #logBuf>500 then table.remove(logBuf,1)local f=scr3:FindFirstChildOfClass("TextButton")if f then f:Destroy()end end
     local lb=ins("TextButton",scr3)lb.Size=u1(1,-4,0,0)lb.AutomaticSize=Enum.AutomaticSize.Y lb.BackgroundTransparency=1
     lb.Text=line lb.Font=FG lb.TextSize=10 lb.TextWrapped=true lb.TextXAlignment=Enum.TextXAlignment.Left
     lb.TextColor3=(lvT=="ERR"and c3(255,120,120))or(lvT=="WRN"and c3(255,205,100))or c3(175,220,255)
@@ -239,11 +239,15 @@ end)
 clLogB.MouseButton1Click:Connect(function()logBuf={}errCnt=0 t3.Text="Log / Error"for _,c in ipairs(scr3:GetChildren())do if c:IsA("TextButton")then c:Destroy()end end end)
 pcall(function()
     local LS=game:GetService("LogService")
+    for _,h in ipairs(LS:GetLogHistory())do
+        local lvH=(h.messageType==Enum.MessageType.MessageError and"ERR")or(h.messageType==Enum.MessageType.MessageWarning and"WRN")or"LOG"
+        addLog(lvH,h.message)
+    end
     LS.MessageOut:Connect(function(msg,tp)
         if not ui.Parent then return end
         if tp==Enum.MessageType.MessageError then addLog("ERR",msg)
         elseif tp==Enum.MessageType.MessageWarning then addLog("WRN",msg)
-        elseif msg:find("Nuno")or msg:find("Pasar Hutan")or msg:find("Auto")then addLog("LOG",msg)end
+        else addLog("LOG",msg)end
     end)
 end)
 pcall(function()
@@ -251,7 +255,7 @@ pcall(function()
     SC.Error:Connect(function(msg,trace,scrObj)
         if not ui.Parent then return end
         local sn=scrObj and scrObj:GetFullName()or"?"
-        addLog("ERR",sn..": "..tostring(msg)..(trace and(" | "..tostring(trace):sub(1,120))or""))
+        addLog("ERR",sn..": "..tostring(msg)..(trace and(" | "..tostring(trace))or""))
     end)
 end)
 addLog("LOG","Detektor Error & Log aktif!")
