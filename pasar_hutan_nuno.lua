@@ -220,7 +220,9 @@ local infL=ins("TextLabel",p2)infL.Size=u1(1,0,0,50)infL.Position=u2(0,148)infL.
 infL.Text="Level: 1 | Koin: -\nStok < Target Max otomatis dibeli."
 infL.TextColor3=c3(175,205,200)infL.Font=FG infL.TextSize=11 infL.TextWrapped=true infL.TextXAlignment=Enum.TextXAlignment.Left
 
-local strt=mkB(page,u1(1,0,0,32),u1(0,0,1,-34),C_ACC,"START AUTO BUY",13)
+local strt=mkB(page,u1(0.5,-3,0,32),u1(0,0,1,-34),C_ACC,"START AUTO BUY",12)
+local pkgB=mkB(page,u1(0.5,-3,0,32),u1(0.5,3,1,-34),c3(34,150,105),"PAKET LENGKAP",12)
+local pkgOn=false
 
 -- Integrasi pindah tab
 tabBtn.MouseButton1Click:Connect(function()
@@ -270,6 +272,48 @@ clrB.MouseButton1Click:Connect(function()for _,s in ipairs(SEEDS)do sel[s]=false
 strt.MouseButton1Click:Connect(function()
     local n=tonumber(qBox.Text)if n and n>=1 then maxT=math.floor(n)qBox.Text=tostring(maxT)refRows()end
     run=not run strt.Text=run and"STOP AUTO BUY"or"START AUTO BUY"strt.BackgroundColor3=run and c3(190,65,65)or C_ACC if not run then stat.Text="Status: OFF | Dibeli: "..tot end
+end)
+pkgB.MouseButton1Click:Connect(function()
+    local n=tonumber(qBox.Text)if n and n>=1 then maxT=math.floor(n)qBox.Text=tostring(maxT)end
+    pkgOn=not pkgOn
+    pkgB.Text=pkgOn and"STOP PAKET"or"PAKET LENGKAP"
+    pkgB.BackgroundColor3=pkgOn and c3(190,65,65)or c3(34,150,105)
+    run=pkgOn
+    strt.Text=run and"STOP AUTO BUY"or"START AUTO BUY"
+    strt.BackgroundColor3=run and c3(190,65,65)or C_ACC
+    if pkgOn then
+        local any=false for _,v in pairs(sel)do if v then any=true break end end
+        if not any then for _,s in ipairs(SEEDS)do if not isLock(s)then sel[s]=true end end end
+        refRows()
+        if getgenv then
+            getgenv().AutoTanamActive=true
+            getgenv().AutoSiramActive=true
+            getgenv().AutoPanenActive=true
+            getgenv().AntiAfkActive=true
+        end
+        if firesignal then
+            pcall(function()
+                for _,d in ipairs(ui:GetDescendants())do
+                    if d:IsA("TextLabel")and d.Text=="Pilih bibit yang mau ditanam:"and d.Parent then
+                        local sf=d.Parent:FindFirstChildOfClass("ScrollingFrame")
+                        if sf then
+                            for _,b in ipairs(sf:GetChildren())do
+                                if b:IsA("TextButton")then firesignal(b.MouseButton1Click)break end
+                            end
+                        end
+                    end
+                end
+            end)
+        end
+        stat.Text="PAKET ON: Buy Seed + Tanam + Siram + Panen!"
+    else
+        if getgenv then
+            getgenv().AutoTanamActive=false
+            getgenv().AutoSiramActive=false
+            getgenv().AutoPanenActive=false
+        end
+        stat.Text="Paket dimatikan | Dibeli: "..tot
+    end
 end)
 
 task.spawn(function()
