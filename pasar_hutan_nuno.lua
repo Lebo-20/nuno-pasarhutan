@@ -151,7 +151,9 @@ local function cntSeed(id)
         if box then for _,it in ipairs(box:GetChildren())do if it:IsA("Tool")then
             local a=it:GetAttribute("ItemId")or it:GetAttribute("Id")or it:GetAttribute("Item")
             if(a and norm(a)==t)or norm(it.Name)==t then
-                totC=totC+(tonumber(it:GetAttribute("Count"))or tonumber(it.Name:match("[xX]%s*(%d+)"))or tonumber(it.Name:match("%((%d+)%)"))or 1)
+                local nv=it:FindFirstChild("Count")or it:FindFirstChild("Qty")or it:FindFirstChild("Amount")
+                local c=tonumber(it:GetAttribute("Count"))or tonumber(it:GetAttribute("Qty"))or tonumber(it:GetAttribute("Amount"))or tonumber(it:GetAttribute("Stack"))or(nv and nv:IsA("ValueBase")and tonumber(nv.Value))or tonumber(it.Name:match("[xX]%s*(%d+)"))or tonumber(it.Name:match("%((%d+)%)"))or 1
+                totC=totC+c
             end
         end end end
     end
@@ -195,8 +197,7 @@ p2.BorderSizePixel=0 p2.ScrollBarThickness=4 p2.ScrollingEnabled=true p2.Active=
 ins("UICorner",p2).CornerRadius=UDim.new(0,6)
 local p2p=ins("UIPadding",p2)p2p.PaddingTop=UDim.new(0,8)p2p.PaddingLeft=UDim.new(0,10)p2p.PaddingRight=UDim.new(0,10)
 local function bindCamLock(f)
-    local cam=workspace.CurrentCamera
-    local function lc(on)if cam then cam.CameraType=on and Enum.CameraType.Scriptable or Enum.CameraType.Custom end end
+    local function lc(on)local cam=workspace.CurrentCamera if cam then cam.CameraType=on and Enum.CameraType.Scriptable or Enum.CameraType.Custom end end
     f.InputBegan:Connect(function(i)if i.UserInputType==Enum.UserInputType.Touch or i.UserInputType==Enum.UserInputType.MouseWheel then lc(true)end end)
     f.InputEnded:Connect(function(i)if i.UserInputType==Enum.UserInputType.Touch then lc(false)end end)
     f.MouseLeave:Connect(function()lc(false)end)
@@ -211,7 +212,7 @@ ins("UICorner",qBox).CornerRadius=UDim.new(0,6)
 local appB=mkB(p2,u1(0.35,-2,0,28),u1(0.65,2,0,22),C_ACC,"Terapkan",12)
 for idx,v in ipairs({20,40,80,100})do
     local pb=mkB(p2,u1(0.25,-4,0,24),u1((idx-1)*0.25,2,0,56),C_OFF,tostring(v),11)
-    pb.MouseButton1Click:Connect(function()maxT=v qBox.Text=tostring(v)end)
+    pb.MouseButton1Click:Connect(function()maxT=v qBox.Text=tostring(v)stat.Text="Max diubah ke "..maxT refRows()end)
 end
 local skpB=mkB(p2,u1(1,0,0,26),u2(0,86),C_ACC,"[ON] Lewati Item Terkunci",11)
 local walkB=mkB(p2,u1(1,0,0,26),u2(0,116),C_ACC,"[ON] Jalan Kaki (No Teleport)",11)
@@ -266,7 +267,10 @@ skpB.MouseButton1Click:Connect(function()skipL=not skipL skpB.BackgroundColor3=s
 walkB.MouseButton1Click:Connect(function()walkOnly=not walkOnly walkB.BackgroundColor3=walkOnly and C_ACC or C_OFF walkB.Text=walkOnly and"[ON] Jalan Kaki (No Teleport)"or"[OFF] Jalan Kaki (No Teleport)"if getgenv then getgenv().SafeModeActive=walkOnly if walkOnly then getgenv().PH_SafeOwl=false getgenv().GagakOwlMode=false end end end)
 allB.MouseButton1Click:Connect(function()for _,s in ipairs(SEEDS)do if not isLock(s)then sel[s]=true end end refRows()end)
 clrB.MouseButton1Click:Connect(function()for _,s in ipairs(SEEDS)do sel[s]=false end refRows()end)
-strt.MouseButton1Click:Connect(function()run=not run strt.Text=run and"STOP AUTO BUY"or"START AUTO BUY"strt.BackgroundColor3=run and c3(190,65,65)or C_ACC if not run then stat.Text="Status: OFF | Dibeli: "..tot end end)
+strt.MouseButton1Click:Connect(function()
+    local n=tonumber(qBox.Text)if n and n>=1 then maxT=math.floor(n)qBox.Text=tostring(maxT)refRows()end
+    run=not run strt.Text=run and"STOP AUTO BUY"or"START AUTO BUY"strt.BackgroundColor3=run and c3(190,65,65)or C_ACC if not run then stat.Text="Status: OFF | Dibeli: "..tot end
+end)
 
 task.spawn(function()
     while ui.Parent do
@@ -286,8 +290,8 @@ task.spawn(function()
                         if not run then break end
                         local lk=isLock(id)
                         if sel[id]and not(skipL and lk)then
-                            local need=maxT-cntSeed(id)local stk=tonumber(p.stock[id])or 0
-                            if need>0 and stk>0 then
+                            local own=cntSeed(id)local need=maxT-own local stk=tonumber(p.stock[id])or 0
+                            if(need>=5 or(own==0 and maxT>0))and stk>0 then
                                 local pk=math.min(stk,math.max(1,math.floor(need/5)))
                                 local okB,rb=pcall(function()return Buy:InvokeServer(id,pk)end)
                                 if(not okB or type(rb)~="table"or not rb.ok)and pk>1 then
