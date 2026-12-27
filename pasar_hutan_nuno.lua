@@ -144,15 +144,15 @@ local function reqLv(id)
     return 1
 end
 local function isLock(id)local r=reqLv(id)return(lv<r or lockC[id]==true),r end
-local function norm(s)return tostring(s or ""):gsub("%s*[xX]%s*%d+",""):gsub("%s*%(%d+%)",""):gsub("%s*%[%d+%]",""):gsub("%s+",""):lower()end
+local function norm(s)return tostring(s or ""):gsub("%s*[xX]%s*%d+",""):gsub("%d+",""):gsub("[^%a]",""):lower():gsub("^bibit","")end
 local function cntSeed(id)
     local t,totC=norm(id),0
     for _,box in ipairs({LP:FindFirstChild("Backpack"),LP.Character})do
         if box then for _,it in ipairs(box:GetChildren())do if it:IsA("Tool")then
-            local a=it:GetAttribute("ItemId")or it:GetAttribute("Id")or it:GetAttribute("Item")
+            local a=it:GetAttribute("PlantType")or it:GetAttribute("ItemId")or it:GetAttribute("Id")or it:GetAttribute("Item")
             if(a and norm(a)==t)or norm(it.Name)==t then
                 local nv=it:FindFirstChild("Count")or it:FindFirstChild("Qty")or it:FindFirstChild("Amount")
-                local c=tonumber(it:GetAttribute("Count"))or tonumber(it:GetAttribute("Qty"))or tonumber(it:GetAttribute("Amount"))or tonumber(it:GetAttribute("Stack"))or(nv and nv:IsA("ValueBase")and tonumber(nv.Value))or tonumber(it.Name:match("[xX]%s*(%d+)"))or tonumber(it.Name:match("%((%d+)%)"))or 1
+                local c=tonumber(it:GetAttribute("Count"))or tonumber(it:GetAttribute("Qty"))or tonumber(it:GetAttribute("Amount"))or tonumber(it:GetAttribute("Stack"))or(nv and nv:IsA("ValueBase")and tonumber(nv.Value))or tonumber(it.Name:match("%d+"))or 1
                 totC=totC+c
             end
         end end end
