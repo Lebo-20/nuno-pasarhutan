@@ -216,17 +216,27 @@ lay3:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()scr3.Canv
 local pd3=ins("UIPadding",scr3)pd3.PaddingTop=UDim.new(0,5)pd3.PaddingLeft=UDim.new(0,6)pd3.PaddingRight=UDim.new(0,6)
 bindCamLock(scr3)
 local logBuf,errCnt={},0
+local function copyTxt(s)
+    local fn=setclipboard or toclipboard or set_clipboard or(Clipboard and Clipboard.set)
+    if fn then return pcall(fn,s) end
+    return false
+end
 local function addLog(lvT,msg)
     local line=string.format("[%s][%s] %s",os.date("%H:%M:%S"),lvT,tostring(msg))
     table.insert(logBuf,line)
     if lvT=="ERR"then errCnt=errCnt+1 t3.Text="Log ("..errCnt.." Err)"end
-    if #logBuf>120 then table.remove(logBuf,1)local f=scr3:FindFirstChildOfClass("TextLabel")if f then f:Destroy()end end
-    local lb=ins("TextLabel",scr3)lb.Size=u1(1,-4,0,0)lb.AutomaticSize=Enum.AutomaticSize.Y lb.BackgroundTransparency=1
+    if #logBuf>120 then table.remove(logBuf,1)local f=scr3:FindFirstChildOfClass("TextButton")if f then f:Destroy()end end
+    local lb=ins("TextButton",scr3)lb.Size=u1(1,-4,0,0)lb.AutomaticSize=Enum.AutomaticSize.Y lb.BackgroundTransparency=1
     lb.Text=line lb.Font=FG lb.TextSize=10 lb.TextWrapped=true lb.TextXAlignment=Enum.TextXAlignment.Left
     lb.TextColor3=(lvT=="ERR"and c3(255,120,120))or(lvT=="WRN"and c3(255,205,100))or c3(175,220,255)
+    lb.MouseButton1Click:Connect(function()if copyTxt(line)then stat.Text="1 baris log disalin!"end end)
 end
-cpLogB.MouseButton1Click:Connect(function()if setclipboard then setclipboard(table.concat(logBuf,"\n"))end stat.Text="Log disalin ("..#logBuf.." baris)"end)
-clLogB.MouseButton1Click:Connect(function()logBuf={}errCnt=0 t3.Text="Log / Error"for _,c in ipairs(scr3:GetChildren())do if c:IsA("TextLabel")then c:Destroy()end end end)
+cpLogB.MouseButton1Click:Connect(function()
+    local all=table.concat(logBuf,"\n")
+    if copyTxt(all)then stat.Text="Semua log disalin ("..#logBuf.." baris)!"
+    else stat.Text="Executor tidak mendukung clipboard"end
+end)
+clLogB.MouseButton1Click:Connect(function()logBuf={}errCnt=0 t3.Text="Log / Error"for _,c in ipairs(scr3:GetChildren())do if c:IsA("TextButton")then c:Destroy()end end end)
 pcall(function()
     local LS=game:GetService("LogService")
     LS.MessageOut:Connect(function(msg,tp)
