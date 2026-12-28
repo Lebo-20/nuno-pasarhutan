@@ -156,7 +156,7 @@ pcall(function()local c=RS:FindFirstChild("PlantCatalog")if c then cat=require(c
 local SEEDS={"BibitKentang","BibitMelati","BibitJagung","BibitCabai","BibitKamboja","BibitTerong","BibitKubis","BibitPaprika","BibitKopi","BibitApel","BibitJeruk","BibitPisang"}
 local sel,lockC,reqM={},{},{}
 for _,s in ipairs(SEEDS)do sel[s]=false end
-local run,maxT,skipL,walkOnly,tot,lv=false,40,true,true,0,1
+local run,maxT,skipL,walkOnly,tot,lv=false,20,true,true,0,1
 
 local function reqLv(id)
     if reqM[id]then return reqM[id]end
@@ -211,13 +211,14 @@ local t3=gBtn(page,u1(0.33,-2,0,26),u1(0.67,2,0,40),T.SEC,"📄 Log / Error",11,
 local statBox=gCard(page,u1(1,0,0,24),u2(0,70),T.SEC,0.35,8,T.BDR,0.85)
 local stat=ins("TextLabel",statBox)
 stat.Size=u1(1,-14,1,0) stat.Position=u2(7,0) stat.BackgroundTransparency=1
-stat.Text="ⓘ Status: OFF | Target Max: 40" stat.TextColor3=T.SUB stat.Font=FG stat.TextSize=10 stat.TextXAlignment=Enum.TextXAlignment.Left stat.TextTruncate=Enum.TextTruncate.AtEnd
+stat.Text="ⓘ Status: OFF | Target Max: 20" stat.TextColor3=T.SUB stat.Font=FG stat.TextSize=10 stat.TextXAlignment=Enum.TextXAlignment.Left stat.TextTruncate=Enum.TextTruncate.AtEnd
 
 local p1=ins("Frame",page)
 p1.Size=u1(1,0,1,-136) p1.Position=u2(0,98) p1.BackgroundTransparency=1
-local p1Lbl=ins("TextLabel",p1)p1Lbl.Size=u1(0.45,0,0,22)p1Lbl.BackgroundTransparency=1 p1Lbl.Text="🌱 Pilih Bibit"p1Lbl.TextColor3=T.TXT p1Lbl.Font=FB p1Lbl.TextSize=11 p1Lbl.TextXAlignment=Enum.TextXAlignment.Left
-local allB=gBtn(p1,u1(0.28,-2,0,22),u1(0.45,0,0,0),T.SEC,"Pilih Terbuka",10,8,0.3)
-local clrB=gBtn(p1,u1(0.27,-2,0,22),u1(0.73,2,0,0),T.SEC,"🗑 Kosongkan",10,8,0.3)
+local p1Lbl=ins("TextLabel",p1)p1Lbl.Size=u1(0.30,0,0,22)p1Lbl.BackgroundTransparency=1 p1Lbl.Text="🌱 Bibit"p1Lbl.TextColor3=T.TXT p1Lbl.Font=FB p1Lbl.TextSize=11 p1Lbl.TextXAlignment=Enum.TextXAlignment.Left
+local allB=gBtn(p1,u1(0.24,-2,0,22),u1(0.30,0,0,0),T.SEC,"Terbuka",10,8,0.3)
+local clrB=gBtn(p1,u1(0.23,-2,0,22),u1(0.54,2,0,0),T.SEC,"Kosong",10,8,0.3)
+local refB=gBtn(p1,u1(0.23,-2,0,22),u1(0.77,2,0,0),T.BLUE,"🔄 Refresh",10,8,0.22)
 local scr=ins("ScrollingFrame",p1)
 scr.Size=u1(1,0,1,-26) scr.Position=u2(0,26) scr.BackgroundColor3=T.BG scr.BackgroundTransparency=0.35 scr.BorderSizePixel=0
 scr.ScrollBarThickness=4 scr.ScrollBarImageColor3=T.BLUE scr.ScrollingEnabled=true scr.Active=true scr.CanvasSize=u1(0,0,0,0)
@@ -297,7 +298,7 @@ addLog("LOG","Detektor Error & Log aktif!")
 local sLbl=ins("TextLabel",p2)sLbl.Size=u1(1,0,0,18)sLbl.BackgroundTransparency=1 sLbl.Text="Target Max Seed per Item:"
 sLbl.TextColor3=C_GOLD sLbl.Font=FB sLbl.TextSize=12 sLbl.TextXAlignment=Enum.TextXAlignment.Left
 local qBox=ins("TextBox",p2)qBox.Size=u1(0.65,-4,0,28)qBox.Position=u2(0,22)qBox.BackgroundColor3=c3(26,40,58) qBox.BackgroundTransparency=0.2
-qBox.Text="40"qBox.TextColor3=Color3.new(1,1,1)qBox.Font=FB qBox.TextSize=13 qBox.ClearTextOnFocus=false
+qBox.Text="20"qBox.TextColor3=Color3.new(1,1,1)qBox.Font=FB qBox.TextSize=13 qBox.ClearTextOnFocus=false
 ins("UICorner",qBox).CornerRadius=UDim.new(0,6)
 local refRows
 local appB=mkB(p2,u1(0.35,-2,0,28),u1(0.65,2,0,22),C_ACC,"Terapkan",12)
@@ -380,6 +381,22 @@ skpB.MouseButton1Click:Connect(function()skipL=not skipL skpB.BackgroundColor3=s
 walkB.MouseButton1Click:Connect(function()walkOnly=not walkOnly walkB.BackgroundColor3=walkOnly and C_ACC or C_OFF walkB.Text=walkOnly and"[ON] Jalan Kaki (No Teleport)"or"[OFF] Jalan Kaki (No Teleport)"if getgenv then getgenv().SafeModeActive=walkOnly if walkOnly then getgenv().PH_SafeOwl=false getgenv().GagakOwlMode=false end end end)
 allB.MouseButton1Click:Connect(function()for _,s in ipairs(SEEDS)do if not isLock(s)then sel[s]=true end end refRows()end)
 clrB.MouseButton1Click:Connect(function()for _,s in ipairs(SEEDS)do sel[s]=false end refRows()end)
+local function refreshAll()
+    lockC={}
+    if Poll then
+        local ok,p=pcall(function()return Poll:InvokeServer()end)
+        if ok and type(p)=="table"and p.ok then
+            lv=tonumber(p.level)or lv
+            infL.Text=string.format("Level: %d | Koin: %s\nStok < Target Max (%d) otomatis dibeli.",lv,tostring(p.coins or"?"),maxT)
+            if type(p.stock)=="table"then
+                for k in pairs(p.stock)do if type(k)=="string"and k:sub(1,5)=="Bibit"and sel[k]==nil then table.insert(SEEDS,k)sel[k]=false mkRow(k)end end
+            end
+        end
+    end
+    refRows()
+    stat.Text="🔄 Semua data & stok diperbarui (Max: "..maxT..")"
+end
+refB.MouseButton1Click:Connect(function()task.spawn(refreshAll)end)
 strt.MouseButton1Click:Connect(function()
     local n=tonumber(qBox.Text)if n and n>=1 then maxT=math.floor(n)qBox.Text=tostring(maxT)refRows()end
     run=not run strt.Text=run and"🛒 STOP AUTO BUY"or"🛒 START AUTO BUY"strt.BackgroundColor3=run and T.ERR or T.SEC syncPill() if not run then stat.Text="ⓘ Status: OFF | Dibeli: "..tot end
@@ -393,13 +410,14 @@ pkgB.MouseButton1Click:Connect(function()
     strt.Text=run and"🛒 STOP AUTO BUY"or"🛒 START AUTO BUY"
     strt.BackgroundColor3=run and T.ERR or T.SEC syncPill()
     if pkgOn then
+        refreshAll()
         local any=false for _,v in pairs(sel)do if v then any=true break end end
         if not any then for _,s in ipairs(SEEDS)do if not isLock(s)then sel[s]=true end end end
         refRows()
         if getgenv then
+            getgenv().AutoPanenActive=true
             getgenv().AutoTanamActive=true
             getgenv().AutoSiramActive=true
-            getgenv().AutoPanenActive=true
             getgenv().AntiAfkActive=true
         end
         if firesignal then
