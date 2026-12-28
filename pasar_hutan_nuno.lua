@@ -496,7 +496,7 @@ task.spawn(function()
                 end
             elseif run then stat.Text="Gagal membaca ShopPoll..."end
         end
-        if pkgOn and PanenR then
+        if pkgOn then
             pcall(function()
                 local plts=workspace:FindFirstChild("Plot")or workspace:FindFirstChild("Plots")
                 if plts then
@@ -505,7 +505,15 @@ task.spawn(function()
                         local own=(lh and(lh:GetAttribute("Owner")==LP.UserId or lh:GetAttribute("OwnerId")==LP.UserId))or pl:GetAttribute("Owner")==LP.UserId or pl:GetAttribute("OwnerUserId")==LP.UserId or pl.Name:find(tostring(LP.UserId))
                         if own and lh and lh:FindFirstChild("Tanaman")then
                             for _,t in ipairs(lh.Tanaman:GetChildren())do
-                                if t:GetAttribute("Ready")==true then PanenR:FireServer(t) task.wait(0.1)end
+                                local rdy=(t:GetAttribute("Ready")==true)
+                                local pp=t:FindFirstChildWhichIsA("ProximityPrompt",true)
+                                local cd=t:FindFirstChildWhichIsA("ClickDetector",true)
+                                if rdy or (pp and pp.Enabled) or cd then
+                                    if PanenR then pcall(function()PanenR:FireServer(t)end)end
+                                    if pp and fireproximityprompt then pcall(fireproximityprompt,pp)end
+                                    if cd and fireclickdetector then pcall(fireclickdetector,cd)end
+                                    task.wait(0.1)
+                                end
                             end
                         end
                     end
