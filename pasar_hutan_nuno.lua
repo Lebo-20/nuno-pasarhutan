@@ -150,7 +150,7 @@ if tabScroll:FindFirstChild("AutoSeedTab")then tabScroll.AutoSeedTab:Destroy()en
 
 local reg=require(RS:WaitForChild("RemoteRegistry"))
 local getR=reg.get or reg.cari
-local Poll,Buy=getR("ShopPoll"),getR("ShopBuy")
+local Poll,Buy,PanenR=getR("ShopPoll"),getR("ShopBuy"),getR("Panen")
 local cat=nil
 pcall(function()local c=RS:FindFirstChild("PlantCatalog")if c then cat=require(c)end end)
 local SEEDS={"BibitKentang","BibitMelati","BibitJagung","BibitCabai","BibitKamboja","BibitTerong","BibitKubis","BibitPaprika","BibitKopi","BibitApel","BibitJeruk","BibitPisang"}
@@ -440,7 +440,7 @@ pkgB.MouseButton1Click:Connect(function()
             end
         end)
         local hasWater=(LP.Backpack and LP.Backpack:FindFirstChild("PenyiramTanaman"))or(LP.Character and LP.Character:FindFirstChild("PenyiramTanaman"))
-        addLog("LOG","PAKET ON | Bibit Kebun:"..(pickedSeed and"OK"or"PILIH MANUAL DI TAB KEBUN").." | Penyiram:"..(hasWater and"OK"or"TIDAK ADA"))
+        addLog("LOG","PAKET ON | Bibit Kebun:"..(pickedSeed and"OK"or"PILIH MANUAL DI TAB KEBUN").." | Penyiram:"..(hasWater and"OK"or"TIDAK ADA").." | PanenR:"..(PanenR and"OK"or"NIL"))
         stat.Text=pickedSeed and"PAKET ON: Buy + Panen + Tanam + Siram!"or"PAKET ON! Pilih 1 bibit di tab Kebun agar Auto Tanam jalan"
     else
         if getgenv then
@@ -495,6 +495,22 @@ task.spawn(function()
                     if run and not bAny then stat.Text=string.format("Stok aman / restock %ss | Koin: %s | Total: %d",tostring(p.restockIn or"?"),tostring(p.coins or"?"),tot)end
                 end
             elseif run then stat.Text="Gagal membaca ShopPoll..."end
+        end
+        if pkgOn and PanenR then
+            pcall(function()
+                local plts=workspace:FindFirstChild("Plot")or workspace:FindFirstChild("Plots")
+                if plts then
+                    for _,pl in ipairs(plts:GetChildren())do
+                        local lh=pl:FindFirstChild("Lahan1")or pl:FindFirstChild("Lahan")
+                        local own=(lh and(lh:GetAttribute("Owner")==LP.UserId or lh:GetAttribute("OwnerId")==LP.UserId))or pl:GetAttribute("Owner")==LP.UserId or pl:GetAttribute("OwnerUserId")==LP.UserId or pl.Name:find(tostring(LP.UserId))
+                        if own and lh and lh:FindFirstChild("Tanaman")then
+                            for _,t in ipairs(lh.Tanaman:GetChildren())do
+                                if t:GetAttribute("Ready")==true then PanenR:FireServer(t) task.wait(0.1)end
+                            end
+                        end
+                    end
+                end
+            end)
         end
         task.wait(2)
     end
