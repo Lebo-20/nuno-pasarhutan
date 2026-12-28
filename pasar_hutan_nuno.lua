@@ -415,26 +415,33 @@ pkgB.MouseButton1Click:Connect(function()
         if not any then for _,s in ipairs(SEEDS)do if not isLock(s)then sel[s]=true end end end
         refRows()
         if getgenv then
+            for _,fk in ipairs({"AutoSemuaFarmActive","KepitingFarmActive","GagakFarmActive","DupaFarmActive","KemenyanFarmActive","MelatiFarmActive","JamurFarmActive","PohonFarmActive","BatuFarmActive","AutoAyamActive","AutoSapiActive","AutoBabiActive","AutoGosokBabiActive","AutoKlaimNgepetActive","AutoTuyulLiarActive","AutoRepairActive"})do
+                getgenv()[fk]=false
+            end
             getgenv().AutoPanenActive=true
             getgenv().AutoTanamActive=true
             getgenv().AutoSiramActive=true
             getgenv().AntiAfkActive=true
         end
-        if firesignal then
-            pcall(function()
-                for _,d in ipairs(ui:GetDescendants())do
-                    if d:IsA("TextLabel")and d.Text=="Pilih bibit yang mau ditanam:"and d.Parent then
-                        local sf=d.Parent:FindFirstChildOfClass("ScrollingFrame")
-                        if sf then
-                            for _,b in ipairs(sf:GetChildren())do
-                                if b:IsA("TextButton")then firesignal(b.MouseButton1Click)break end
+        local pickedSeed=false
+        pcall(function()
+            for _,d in ipairs(ui:GetDescendants())do
+                if d:IsA("TextLabel")and d.Text:find("Pilih bibit yang mau ditanam")and d.Parent then
+                    local sf=d.Parent:FindFirstChildOfClass("ScrollingFrame")or(d.Parent.Parent and d.Parent.Parent:FindFirstChildOfClass("ScrollingFrame"))
+                    if sf then
+                        for _,b in ipairs(sf:GetChildren())do
+                            if b:IsA("TextButton")then
+                                if firesignal then pcall(firesignal,b.MouseButton1Click)pcall(firesignal,b.Activated)end
+                                pickedSeed=true break
                             end
                         end
                     end
-                end
-            end)
-        end
-        stat.Text="PAKET ON: Buy Seed + Tanam + Siram + Panen!"
+                elseif d:IsA("TextLabel")and d.Text:sub(1,8)=="Ditanam:"then pickedSeed=true end
+            end
+        end)
+        local hasWater=(LP.Backpack and LP.Backpack:FindFirstChild("PenyiramTanaman"))or(LP.Character and LP.Character:FindFirstChild("PenyiramTanaman"))
+        addLog("LOG","PAKET ON | Bibit Kebun:"..(pickedSeed and"OK"or"PILIH MANUAL DI TAB KEBUN").." | Penyiram:"..(hasWater and"OK"or"TIDAK ADA"))
+        stat.Text=pickedSeed and"PAKET ON: Buy + Panen + Tanam + Siram!"or"PAKET ON! Pilih 1 bibit di tab Kebun agar Auto Tanam jalan"
     else
         if getgenv then
             getgenv().AutoTanamActive=false
